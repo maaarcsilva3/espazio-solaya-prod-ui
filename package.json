@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "optimize-images": "node scripts/optimize-images.mjs",
-    "build": "node scripts/build-dist.mjs"
+    "build": "node scripts/build-dist.mjs",
+    "preview": "npm run build && node scripts/preview-server.mjs"
   },
   "keywords": [],
   "author": "",

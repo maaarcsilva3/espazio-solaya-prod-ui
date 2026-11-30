@@ -1,0 +1,8 @@
+# Crawlers only read robots.txt at the host root (https://ds-solutionsinc.com/robots.txt).
+# Served from /dev/espazio-at-solaya/ this file has no effect; merge these lines into the
+# root file's existing "User-agent: *" group.
+User-agent: *
+Allow: /dev/espazio-at-solaya/
+Disallow: /dev/espazio-admin/
+
+Sitemap: https://ds-solutionsinc.com/dev/espazio-at-solaya/sitemap.xml

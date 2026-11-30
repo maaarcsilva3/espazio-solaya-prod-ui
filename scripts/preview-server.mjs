@@ -4,9 +4,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..');
-const prefix = '/dev/espazio-demo';
-const port = 8765;
+const root = path.resolve(__dirname, '..', 'dist');
+const prefix = '/dev/espazio-at-solaya';
+const port = Number(process.env.PORT) || 8765;
 
 const types = {
   '.html': 'text/html',
@@ -20,6 +20,8 @@ const types = {
   '.mp4': 'video/mp4',
   '.otf': 'font/otf',
   '.svg': 'image/svg+xml',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain',
 };
 
 http
@@ -35,7 +37,17 @@ http
       return;
     }
 
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    const type = types[path.extname(file)] || 'application/octet-stream';
+    const { size } = fs.statSync(file);
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (range) {
+      const start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      res.writeHead(206, { 'Content-Type': type, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes' });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': size, 'Accept-Ranges': 'bytes' });
     fs.createReadStream(file).pipe(res);
   })
   .listen(port, () => {
